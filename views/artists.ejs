@@ -2,19 +2,26 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <title>好きなアーティスト図鑑</title>
+  <title>好きなアーティスト図鑑システム</title>
+  <link rel="stylesheet" href="/public/style.css">
 </head>
 <body>
-  <h2>好きなアーティスト図鑑</h2>
+  <nav class="menu"><a href="/">トップ</a><a href="/timetable">時間割管理</a><a href="/artists">アーティスト図鑑</a><a href="/games">所持ゲーム管理</a></nav>
+  <h1>好きなアーティスト図鑑システム</h1>
+  <p class="links">ジャンルで絞り込む：
+    <a href="/artists" <% if( genre == undefined ) { %>class="current"<% } %>>すべて</a>
+    <% for( let g of genres ) { %>
+      <a href="/artists?genre=<%= g %>" <% if( genre == g ) { %>class="current"<% } %>><%= g %></a>
+    <% } %>
+  </p>
   <table>
-    <tr><th>ID</th><th>アーティスト名</th><th>ジャンル</th></tr>
-    <% let number = 0 %>
-    <% for( let row of data ) { %>
-      <tr><td><%= row.id %></td>
-      <td><a href="/artists/<%= number %>"><%= row.name %></a></td>
-      <td><%= row.genre %></td></tr>
-      <% number += 1 %>
+    <tr><th>ID</th><th>アーティスト名</th><th>ジャンル</th><th>代表曲</th></tr>
+    <% for( let item of list ) { %>
+      <tr><td><%= item.data.id %></td>
+      <td><a href="/artists/<%= item.number %>"><%= item.data.name %></a></td>
+      <td><%= item.data.genre %></td><td><%= item.data.song %></td></tr>
     <% } %>
   </table>
+  <p class="links"><a href="/artists/create">アーティストを追加</a></p>
 </body>
 </html>

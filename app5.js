@@ -213,6 +213,28 @@ app.get("/games_add", (req, res) => {
     res.render("games", { data: games });
 });
 
+// ==============================
+// 3つのシステムで共通に使う関数
+// ==============================
+
+// 配列の中のidの最大値+1を返す（削除したあとでもidが重ならないようにするため）
+function nextId( array ) {
+  let id = 1;
+  for( let row of array ) {
+    if( row.id >= id ) id = row.id + 1;
+  }
+  return id;
+}
+
+// メッセージのページを表示する（データが見つからないときなど）
+function showMessage( res, message, back ) {
+  res.render('message', {message: message, back: back} );
+}
+
+// ==============================
+// 好きなアーティスト図鑑システム
+// ==============================
+
 let artists = [
   { id:1, name:"YOASOBI", genre:"J-POP", debut:2019, song:"夜に駆ける" },
   { id:2, name:"Official髭男dism", genre:"J-POP", debut:2018, song:"Pretender" },
@@ -221,15 +243,33 @@ let artists = [
   { id:5, name:"back number", genre:"ロック", debut:2011, song:"高嶺の花子さん" },
 ];
 
-// 一覧
+// 一覧（?genre=ジャンル名 でジャンルを絞り込める）
 app.get("/artists", (req, res) => {
-  res.render('artists', {data: artists} );
+  const genre = req.query.genre;
+  let list = [];
+  let genres = [];
+  for( let i = 0; i < artists.length; i++ ) {
+    if( !genres.includes( artists[i].genre ) ) genres.push( artists[i].genre );
+    if( genre == undefined || artists[i].genre == genre ) {
+      list.push( {number: i, data: artists[i]} );
+    }
+  }
+  res.render('artists', {list: list, genres: genres, genre: genre} );
+});
+
+// 新規登録フォームの表示（/artists/:number より前に書く）
+app.get("/artists/create", (req, res) => {
+  res.redirect('/public/artists_new.html');
 });
 
 // 詳細
 app.get("/artists/:number", (req, res) => {
-  const number = req.params.number;
+  const number = Number( req.params.number );
   const detail = artists[ number ];
+  if( detail == undefined ) {
+    showMessage( res, '指定されたアーティストは見つかりません．', '/artists' );
+    return;
+  }
   res.render('artists_detail', {id: number, data: detail} );
 });
 

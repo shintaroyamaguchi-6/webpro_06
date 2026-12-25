@@ -1,0 +1,60 @@
+/* 3つのシステムで共通のデザイン */
+body {
+  font-family: sans-serif;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px;
+  color: #333333;
+  line-height: 1.6;
+}
+h1 {
+  border-bottom: 2px solid #2f6f9f;
+  padding-bottom: 4px;
+}
+a {
+  color: #2f6f9f;
+}
+.menu {
+  border: 1px solid #2f6f9f;
+  padding: 8px;
+  margin-bottom: 16px;
+}
+.menu a {
+  margin-right: 16px;
+}
+.box {
+  border: 1px solid #999999;
+  padding: 8px 16px;
+  margin-bottom: 12px;
+}
+table {
+  border-collapse: collapse;
+  margin: 8px 0 16px 0;
+}
+th, td {
+  border: 1px solid #999999;
+  padding: 4px 10px;
+  text-align: left;
+}
+th {
+  background-color: #e8f0f6;
+}
+.timetable td {
+  width: 140px;
+  height: 56px;
+  vertical-align: top;
+}
+.timetable .small {
+  font-size: 0.85em;
+  color: #666666;
+}
+.links a {
+  margin-right: 16px;
+}
+.current {
+  font-weight: bold;
+}
+.message {
+  border: 1px solid #c0392b;
+  padding: 8px;
+}
