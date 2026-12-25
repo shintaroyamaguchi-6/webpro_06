@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title><%= data.name %>の削除</title>
+  <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+  <nav class="menu"><a href="/">トップ</a><a href="/timetable">時間割管理</a><a href="/artists">アーティスト図鑑</a><a href="/games">所持ゲーム管理</a></nav>
+  <h1><%= data.name %>を削除しますか？</h1>
+  <table>
+    <tr><th>項目</th><th>データ</th></tr>
+    <tr><td>アーティスト名</td><td><%= data.name %></td></tr>
+    <tr><td>ジャンル</td><td><%= data.genre %></td></tr>
+    <tr><td>デビュー年</td><td><%= data.debut %>年</td></tr>
+    <tr><td>代表曲</td><td><%= data.song %></td></tr>
+  </table>
+  <form action="/artists/delete/<%= id %>" method="POST">
+    <input type="submit" value="削除する">
+  </form>
+  <p class="links"><a href="/artists/<%= id %>">キャンセル</a></p>
+</body>
+</html>

@@ -273,4 +273,61 @@ app.get("/artists/:number", (req, res) => {
   res.render('artists_detail', {id: number, data: detail} );
 });
 
+// 新規登録の処理
+app.post("/artists", (req, res) => {
+  artists.push( { id: nextId( artists ), name: req.body.name, genre: req.body.genre,
+    debut: Number( req.body.debut ), song: req.body.song } );
+  console.log( artists );
+  res.redirect('/artists');
+});
+
+// 編集フォームの表示
+app.get("/artists/edit/:number", (req, res) => {
+  const number = Number( req.params.number );
+  const detail = artists[ number ];
+  if( detail == undefined ) {
+    showMessage( res, '指定されたアーティストは見つかりません．', '/artists' );
+    return;
+  }
+  res.render('artists_edit', {id: number, data: detail} );
+});
+
+// 更新の処理
+app.post("/artists/update/:number", (req, res) => {
+  const number = Number( req.params.number );
+  if( artists[ number ] == undefined ) {
+    showMessage( res, '指定されたアーティストは見つかりません．', '/artists' );
+    return;
+  }
+  artists[ number ].name = req.body.name;
+  artists[ number ].genre = req.body.genre;
+  artists[ number ].debut = Number( req.body.debut );
+  artists[ number ].song = req.body.song;
+  console.log( artists );
+  res.redirect('/artists');
+});
+
+// 削除の確認画面の表示
+app.get("/artists/delete/:number", (req, res) => {
+  const number = Number( req.params.number );
+  const detail = artists[ number ];
+  if( detail == undefined ) {
+    showMessage( res, '指定されたアーティストは見つかりません．', '/artists' );
+    return;
+  }
+  res.render('artists_delete', {id: number, data: detail} );
+});
+
+// 削除の処理
+app.post("/artists/delete/:number", (req, res) => {
+  const number = Number( req.params.number );
+  if( artists[ number ] == undefined ) {
+    showMessage( res, '指定されたアーティストは見つかりません．', '/artists' );
+    return;
+  }
+  artists.splice( number, 1 );
+  console.log( artists );
+  res.redirect('/artists');
+});
+
 app.listen(8080, () => console.log("Example app listening on port 8080!"));
