@@ -1,32 +1,28 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <title>ゲーム一覧</title>
+  <meta charset="utf-8">
+  <title>所持ゲーム管理システム</title>
+  <link rel="stylesheet" href="/public/style.css">
 </head>
 <body>
-    <h2>ゲーム一覧</h2>
-
-    <table border="1">
-        <tr>
-            <th>ID</th>
-            <th>ゲーム名</th>
-            <th>ジャンル</th>
-            <th>発売年</th>
-        </tr>
-
-        <% for (let row of data) { %>
-        <tr>
-            <td><%= row.id %></td>
-            <td><%= row.name %></td>
-            <td><%= row.genre %></td>
-            <td><%= row.year %></td>
-        </tr>
-        <% } %>
-    </table>
-
-    <p>
-        <a href="/public/games_add.html">新しいゲームを登録</a>
-    </p>
+  <nav class="menu"><a href="/">トップ</a><a href="/timetable">時間割管理</a><a href="/artists">アーティスト図鑑</a><a href="/games">所持ゲーム管理</a></nav>
+  <h1>所持ゲーム管理システム</h1>
+  <p class="box">持っているゲーム：<%= total %>本　クリア済み：<%= clear %>本　クリア率：<%= rate %>%</p>
+  <p class="links">プレイ状況で絞り込む：
+    <a href="/games" <% if( status == undefined ) { %>class="current"<% } %>>すべて</a>
+    <% for( let s of statuses ) { %>
+      <a href="/games?status=<%= s %>" <% if( status == s ) { %>class="current"<% } %>><%= s %></a>
+    <% } %>
+  </p>
+  <table>
+    <tr><th>ID</th><th>ゲーム名</th><th>機種</th><th>プレイ状況</th></tr>
+    <% for( let item of list ) { %>
+      <tr><td><%= item.data.id %></td>
+      <td><a href="/games/<%= item.number %>"><%= item.data.name %></a></td>
+      <td><%= item.data.platform %></td><td><%= item.data.status %></td></tr>
+    <% } %>
+  </table>
+  <p class="links"><a href="/games/create">ゲームを追加</a></p>
 </body>
 </html>

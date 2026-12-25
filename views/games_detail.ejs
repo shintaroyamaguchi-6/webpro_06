@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title><%= data.name %>の詳細</title>
+  <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+  <nav class="menu"><a href="/">トップ</a><a href="/timetable">時間割管理</a><a href="/artists">アーティスト図鑑</a><a href="/games">所持ゲーム管理</a></nav>
+  <h1><%= data.name %>の詳細</h1>
+  <table>
+    <tr><th>項目</th><th>データ</th></tr>
+    <tr><td>ID</td><td><%= data.id %></td></tr>
+    <tr><td>ゲーム名</td><td><%= data.name %></td></tr>
+    <tr><td>ジャンル</td><td><%= data.genre %></td></tr>
+    <tr><td>発売年</td><td><%= data.year %>年</td></tr>
+    <tr><td>機種</td><td><%= data.platform %></td></tr>
+    <tr><td>プレイ状況</td><td><%= data.status %></td></tr>
+  </table>
+  <p class="links">
+    <a href="/games/edit/<%= id %>">編集</a>
+    <a href="/games/delete/<%= id %>">削除</a>
+    <a href="/games">一覧に戻る</a>
+  </p>
+</body>
+</html>

@@ -185,33 +185,7 @@ app.get("/keiyo2/delete/:number", (req, res) => {
   res.redirect('/keiyo2');
 });
 
-let games = [
-    { id: 1, name: "マインクラフト", genre: "サンドボックス", year: 2011 },
-    { id: 2, name: "スプラトゥーン3", genre: "シューティング", year: 2022 },
-    { id: 3, name: "マリオカート8 デラックス", genre: "レース", year: 2017 }
-];
 
-app.get("/games", (req, res) => {
-    res.render("games", { data: games });
-});
-
-app.get("/games_add", (req, res) => {
-    let id = Number(req.query.id);
-    let name = req.query.name;
-    let genre = req.query.genre;
-    let year = Number(req.query.year);
-
-    let newdata = {
-        id: id,
-        name: name,
-        genre: genre,
-        year: year
-    };
-
-    games.push(newdata);
-
-    res.render("games", { data: games });
-});
 
 // ==============================
 // 3つのシステムで共通に使う関数
@@ -328,6 +302,57 @@ app.post("/artists/delete/:number", (req, res) => {
   artists.splice( number, 1 );
   console.log( artists );
   res.redirect('/artists');
+});
+
+// ==============================
+// 所持ゲーム管理システム
+// ==============================
+
+const statuses = ["未プレイ", "プレイ中", "クリア済み"];
+
+let games = [
+  { id:1, name:"マインクラフト", genre:"サンドボックス", year:2011, platform:"Nintendo Switch", status:"プレイ中" },
+  { id:2, name:"スプラトゥーン3", genre:"シューティング", year:2022, platform:"Nintendo Switch", status:"クリア済み" },
+  { id:3, name:"マリオカート8 デラックス", genre:"レース", year:2017, platform:"Nintendo Switch", status:"クリア済み" },
+  { id:4, name:"ゼルダの伝説 ティアーズ オブ ザ キングダム", genre:"アクションアドベンチャー", year:2023, platform:"Nintendo Switch", status:"プレイ中" },
+  { id:5, name:"あつまれ どうぶつの森", genre:"コミュニケーション", year:2020, platform:"Nintendo Switch", status:"プレイ中" },
+  { id:6, name:"大乱闘スマッシュブラザーズ SPECIAL", genre:"対戦アクション", year:2018, platform:"Nintendo Switch", status:"クリア済み" },
+  { id:7, name:"ポケットモンスター スカーレット・バイオレット", genre:"RPG", year:2022, platform:"Nintendo Switch", status:"クリア済み" },
+  { id:8, name:"スーパーマリオブラザーズ ワンダー", genre:"アクション", year:2023, platform:"Nintendo Switch", status:"未プレイ" },
+  { id:9, name:"ファイナルファンタジーVII リバース", genre:"RPG", year:2024, platform:"PlayStation 5", status:"未プレイ" },
+  { id:10, name:"フォートナイト", genre:"バトルロイヤル", year:2017, platform:"PC", status:"プレイ中" },
+];
+
+// 一覧（?status=プレイ状況 で絞り込める．クリア率も計算する）
+app.get("/games", (req, res) => {
+  const status = req.query.status;
+  let list = [];
+  let clear = 0;
+  for( let i = 0; i < games.length; i++ ) {
+    if( games[i].status == "クリア済み" ) clear += 1;
+    if( status == undefined || games[i].status == status ) {
+      list.push( {number: i, data: games[i]} );
+    }
+  }
+  let rate = 0;
+  if( games.length > 0 ) rate = Math.round( clear / games.length * 100 );
+  res.render('games', {list: list, statuses: statuses, status: status, total: games.length, clear: clear, rate: rate} );
+});
+
+// 新規登録フォームの表示（/games/:number より前に書く）
+app.get("/games/create", (req, res) => {
+  res.redirect('/public/games_new.html');
+});
+
+// 詳細
+app.get("/games/:number", (req, res) => {
+  const number = Number( req.params.number );
+  const detail = games[ number ];
+  if( detail == undefined ) {
+    showMessage( res, '指定されたゲームは見つかりません．', '/games' );
+    return;
+  }
+  res.render('games_detail', {id: number, data: detail} );
 });
 
 app.listen(8080, () => console.log("Example app listening on port 8080!"));
