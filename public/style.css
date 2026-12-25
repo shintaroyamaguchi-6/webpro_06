@@ -58,3 +58,7 @@ th {
   border: 1px solid #c0392b;
   padding: 8px;
 }
+
+.timetable th {
+  white-space: nowrap;
+}

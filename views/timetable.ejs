@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>時間割管理システム</title>
+  <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+  <nav class="menu"><a href="/">トップ</a><a href="/timetable">時間割管理</a><a href="/artists">アーティスト図鑑</a><a href="/games">所持ゲーム管理</a></nav>
+  <h1>時間割管理システム</h1>
+  <p class="links">学期を切り替える：
+    <% for( let t of terms ) { %>
+      <a href="/timetable?term=<%= t %>" <% if( term == t ) { %>class="current"<% } %>><%= t %></a>
+    <% } %>
+  </p>
+  <p class="box"><%= term %>の合計単位：<%= total %>単位　1年間の合計単位：<%= year %>単位</p>
+  <h2><%= term %>の時間割表</h2>
+  <table class="timetable">
+    <tr><th>時限</th><% for( let d of days ) { %><th><%= d %></th><% } %></tr>
+    <% for( let p = 0; p < periods.length; p++ ) { %>
+      <tr><th><%= periods[p] %>限</th>
+      <% for( let cell of table[p] ) { %>
+        <td>
+        <% for( let item of cell ) { %>
+          <a href="/timetable/<%= item.number %>"><%= item.data.subject %></a><br>
+          <% if( item.first ) { %><span class="small"><%= item.data.room %></span><br><% } %>
+        <% } %>
+        </td>
+      <% } %>
+      </tr>
+    <% } %>
+  </table>
+  <h2><%= term %>の授業の一覧</h2>
+  <table>
+    <tr><th>ID</th><th>曜日</th><th>時限</th><th>科目名</th><th>単位</th></tr>
+    <% for( let item of list ) { %>
+      <tr><td><%= item.data.id %></td><td><%= item.data.day %></td>
+      <td><%= item.data.start %><% if( item.data.length > 1 ) { %>〜<%= item.data.start + item.data.length - 1 %><% } %>限</td>
+      <td><a href="/timetable/<%= item.number %>"><%= item.data.subject %></a></td><td><%= item.data.credit %></td></tr>
+    <% } %>
+  </table>
+  <p class="links"><a href="/timetable/create">授業を追加</a></p>
+</body>
+</html>

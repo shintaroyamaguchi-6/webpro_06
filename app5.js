@@ -421,4 +421,102 @@ app.post("/games/delete/:number", (req, res) => {
   res.redirect('/games');
 });
 
+// ==============================
+// 時間割管理システム
+// ==============================
+
+const terms = ["前期", "後期"];
+const days = ["月", "火", "水", "木", "金", "土"];
+const periods = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const lengths = [1, 2, 3, 4];
+const campuses = ["新習志野", "津田沼"];
+
+// start は始まりの時限，length は何コマ続くか（2なら start と start+1 の2コマ）
+let timetable = [
+  { id:1, term:"前期", day:"月", start:1, length:2, subject:"プログラミング言語 情工1年", room:"3212演習室", campus:"新習志野", credit:2 },
+  { id:2, term:"前期", day:"月", start:3, length:2, subject:"英語理解基礎１ aクラス", room:"5206講義室", campus:"新習志野", credit:1 },
+  { id:3, term:"前期", day:"月", start:6, length:2, subject:"言語と文化１ ドイツ語_情工", room:"5303講義室", campus:"新習志野", credit:2 },
+  { id:4, term:"前期", day:"月", start:8, length:1, subject:"数学基礎 情工_cクラス", room:"7101講義室", campus:"新習志野", credit:2 },
+  { id:5, term:"前期", day:"火", start:1, length:2, subject:"心理学", room:"5202講義室", campus:"新習志野", credit:2 },
+  { id:6, term:"前期", day:"火", start:3, length:2, subject:"日本語表現法 情工_cクラス", room:"7206講義室", campus:"新習志野", credit:1 },
+  { id:7, term:"前期", day:"火", start:6, length:4, subject:"アイディアソン 情工", room:"3212演習室", campus:"新習志野", credit:2 },
+  { id:8, term:"前期", day:"水", start:1, length:2, subject:"論理回路 情工1年", room:"7103講義室", campus:"新習志野", credit:2 },
+  { id:9, term:"前期", day:"水", start:3, length:2, subject:"英語表現基礎１ aクラス", room:"5206講義室", campus:"新習志野", credit:1 },
+  { id:10, term:"前期", day:"水", start:6, length:2, subject:"フィジカルコンピューティング 情工", room:"3212演習室", campus:"新習志野", credit:2 },
+  { id:11, term:"前期", day:"水", start:8, length:2, subject:"技術文章作成 情工", room:"3212演習室", campus:"新習志野", credit:2 },
+  { id:12, term:"前期", day:"木", start:1, length:2, subject:"数理・データサイエンス・AI入門 情工", room:"3212演習室", campus:"新習志野", credit:1 },
+  { id:13, term:"前期", day:"木", start:3, length:2, subject:"情報工学概論 情工", room:"3212演習室", campus:"新習志野", credit:2 },
+  { id:14, term:"前期", day:"木", start:6, length:2, subject:"初年次教育 情工", room:"食堂棟3階講義室1", campus:"新習志野", credit:1 },
+  { id:15, term:"前期", day:"金", start:2, length:3, subject:"数学基礎 情工_cクラス", room:"7101講義室", campus:"新習志野", credit:2 },
+  { id:16, term:"前期", day:"金", start:6, length:3, subject:"電気回路 情工_b・cクラス", room:"8109講義室", campus:"新習志野", credit:2 },
+  { id:17, term:"後期", day:"月", start:1, length:2, subject:"キャリアデザイン１ 情工", room:"12号館3階教室兼実習室1", campus:"新習志野", credit:1 },
+  { id:18, term:"後期", day:"月", start:3, length:2, subject:"言語と文化２ ドイツ語_情工", room:"7202講義室", campus:"新習志野", credit:2 },
+  { id:19, term:"後期", day:"月", start:6, length:2, subject:"英語理解基礎２ aクラス", room:"5207講義室", campus:"新習志野", credit:1 },
+  { id:20, term:"後期", day:"火", start:1, length:2, subject:"データ通信 情工", room:"3212演習室", campus:"新習志野", credit:2 },
+  { id:21, term:"後期", day:"火", start:6, length:2, subject:"データサイエンス 情工", room:"3212演習室", campus:"新習志野", credit:2 },
+  { id:22, term:"後期", day:"水", start:5, length:4, subject:"アジャイルワーク１ 情工", room:"722演習室", campus:"津田沼", credit:2 },
+  { id:23, term:"後期", day:"木", start:2, length:2, subject:"微分積分 情工_cクラス", room:"8209講義室", campus:"新習志野", credit:2 },
+  { id:24, term:"後期", day:"木", start:5, length:2, subject:"英語表現基礎２ aクラス", room:"5204講義室", campus:"新習志野", credit:1 },
+  { id:25, term:"後期", day:"木", start:7, length:2, subject:"歴史と人間", room:"5102講義室", campus:"新習志野", credit:2 },
+  { id:26, term:"後期", day:"金", start:3, length:2, subject:"Webプログラミング 情工", room:"7104演習室", campus:"新習志野", credit:2 },
+];
+
+// 指定した学期の合計単位数を返す（同じ科目名は，何コマあっても1回だけ数える）
+function totalCredit( term ) {
+  let counted = [];
+  let total = 0;
+  for( let t of timetable ) {
+    if( t.term == term && !counted.includes( t.subject ) ) {
+      counted.push( t.subject );
+      total += t.credit;
+    }
+  }
+  return total;
+}
+
+// 一覧（?term=前期 または ?term=後期 で学期を切り替える．何も付けないときは後期）
+app.get("/timetable", (req, res) => {
+  let term = req.query.term;
+  if( !terms.includes( term ) ) term = "後期";
+  // 時間割表のマスごとに，そこに入る授業を集める（続けて入る授業は，そのコマ全部に入れる）
+  let table = [];
+  for( let p of periods ) {
+    let row = [];
+    for( let d of days ) {
+      let cell = [];
+      for( let i = 0; i < timetable.length; i++ ) {
+        const t = timetable[i];
+        if( t.term == term && t.day == d && t.start <= p && p <= t.start + t.length - 1 ) {
+          cell.push( {number: i, data: t, first: (p == t.start)} );
+        }
+      }
+      row.push( cell );
+    }
+    table.push( row );
+  }
+  // 下の一覧の表に出す授業（選んだ学期の分だけ）
+  let list = [];
+  for( let i = 0; i < timetable.length; i++ ) {
+    if( timetable[i].term == term ) list.push( {number: i, data: timetable[i]} );
+  }
+  res.render('timetable', {term: term, terms: terms, days: days, periods: periods, table: table, list: list,
+    total: totalCredit( term ), year: totalCredit("前期") + totalCredit("後期")} );
+});
+
+// 新規登録フォームの表示（/timetable/:number より前に書く）
+app.get("/timetable/create", (req, res) => {
+  res.redirect('/public/timetable_new.html');
+});
+
+// 詳細
+app.get("/timetable/:number", (req, res) => {
+  const number = Number( req.params.number );
+  const detail = timetable[ number ];
+  if( detail == undefined ) {
+    showMessage( res, '指定された授業は見つかりません．', '/timetable' );
+    return;
+  }
+  res.render('timetable_detail', {id: number, data: detail} );
+});
+
 app.listen(8080, () => console.log("Example app listening on port 8080!"));
