@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>ゲームの新規登録</title>
+  <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+  <nav class="menu"><a href="/">トップ</a><a href="/timetable">時間割管理</a><a href="/artists">アーティスト図鑑</a><a href="/games">所持ゲーム管理</a></nav>
+  <h1>ゲームの新規登録</h1>
+  <form action="/games" method="POST">
+    <table>
+      <tr><th><label for="name">ゲーム名</label></th>
+          <td><input type="text" id="name" name="name" required></td></tr>
+      <tr><th><label for="genre">ジャンル</label></th>
+          <td><input type="text" id="genre" name="genre" required></td></tr>
+      <tr><th><label for="year">発売年</label></th>
+          <td><input type="number" id="year" name="year" required></td></tr>
+      <tr><th><label for="platform">機種</label></th>
+          <td><input type="text" id="platform" name="platform" required></td></tr>
+      <tr><th>プレイ状況</th><td>
+        <input type="radio" name="status" id="status_0" value="未プレイ" required><label for="status_0">未プレイ</label>
+        <input type="radio" name="status" id="status_1" value="プレイ中"><label for="status_1">プレイ中</label>
+        <input type="radio" name="status" id="status_2" value="クリア済み"><label for="status_2">クリア済み</label>
+      </td></tr>
+    </table>
+    <input type="submit" value="登録">
+  </form>
+  <p class="links"><a href="/games">一覧に戻る</a></p>
+</body>
+</html>

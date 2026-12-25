@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title><%= data.name %>の編集</title>
+  <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+  <nav class="menu"><a href="/">トップ</a><a href="/timetable">時間割管理</a><a href="/artists">アーティスト図鑑</a><a href="/games">所持ゲーム管理</a></nav>
+  <h1><%= data.name %>の編集</h1>
+  <form action="/games/update/<%= id %>" method="POST">
+    <table>
+      <tr><th><label for="name">ゲーム名</label></th>
+          <td><input type="text" id="name" name="name" value="<%= data.name %>" required></td></tr>
+      <tr><th><label for="genre">ジャンル</label></th>
+          <td><input type="text" id="genre" name="genre" value="<%= data.genre %>" required></td></tr>
+      <tr><th><label for="year">発売年</label></th>
+          <td><input type="number" id="year" name="year" value="<%= data.year %>" required></td></tr>
+      <tr><th><label for="platform">機種</label></th>
+          <td><input type="text" id="platform" name="platform" value="<%= data.platform %>" required></td></tr>
+      <tr><th>プレイ状況</th><td>
+        <% for( let i = 0; i < statuses.length; i++ ) { %>
+          <input type="radio" name="status" id="status_<%= i %>" value="<%= statuses[i] %>" <% if( data.status == statuses[i] ) { %>checked<% } %> required>
+          <label for="status_<%= i %>"><%= statuses[i] %></label>
+        <% } %>
+      </td></tr>
+    </table>
+    <input type="submit" value="更新">
+  </form>
+  <p class="links"><a href="/games/<%= id %>">キャンセル</a></p>
+</body>
+</html>

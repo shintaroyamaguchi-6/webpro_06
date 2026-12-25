@@ -355,4 +355,70 @@ app.get("/games/:number", (req, res) => {
   res.render('games_detail', {id: number, data: detail} );
 });
 
+// 新規登録の処理
+app.post("/games", (req, res) => {
+  if( !statuses.includes( req.body.status ) ) {
+    showMessage( res, 'プレイ状況の値が正しくありません．', '/games' );
+    return;
+  }
+  games.push( { id: nextId( games ), name: req.body.name, genre: req.body.genre,
+    year: Number( req.body.year ), platform: req.body.platform, status: req.body.status } );
+  console.log( games );
+  res.redirect('/games');
+});
+
+// 編集フォームの表示
+app.get("/games/edit/:number", (req, res) => {
+  const number = Number( req.params.number );
+  const detail = games[ number ];
+  if( detail == undefined ) {
+    showMessage( res, '指定されたゲームは見つかりません．', '/games' );
+    return;
+  }
+  res.render('games_edit', {id: number, data: detail, statuses: statuses} );
+});
+
+// 更新の処理
+app.post("/games/update/:number", (req, res) => {
+  const number = Number( req.params.number );
+  if( games[ number ] == undefined ) {
+    showMessage( res, '指定されたゲームは見つかりません．', '/games' );
+    return;
+  }
+  if( !statuses.includes( req.body.status ) ) {
+    showMessage( res, 'プレイ状況の値が正しくありません．', '/games' );
+    return;
+  }
+  games[ number ].name = req.body.name;
+  games[ number ].genre = req.body.genre;
+  games[ number ].year = Number( req.body.year );
+  games[ number ].platform = req.body.platform;
+  games[ number ].status = req.body.status;
+  console.log( games );
+  res.redirect('/games');
+});
+
+// 削除の確認画面の表示
+app.get("/games/delete/:number", (req, res) => {
+  const number = Number( req.params.number );
+  const detail = games[ number ];
+  if( detail == undefined ) {
+    showMessage( res, '指定されたゲームは見つかりません．', '/games' );
+    return;
+  }
+  res.render('games_delete', {id: number, data: detail} );
+});
+
+// 削除の処理
+app.post("/games/delete/:number", (req, res) => {
+  const number = Number( req.params.number );
+  if( games[ number ] == undefined ) {
+    showMessage( res, '指定されたゲームは見つかりません．', '/games' );
+    return;
+  }
+  games.splice( number, 1 );
+  console.log( games );
+  res.redirect('/games');
+});
+
 app.listen(8080, () => console.log("Example app listening on port 8080!"));
