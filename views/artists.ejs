@@ -9,7 +9,7 @@
   <nav class="menu"><a href="/">トップ</a><a href="/timetable">時間割管理</a><a href="/artists">アーティスト図鑑</a><a href="/games">所持ゲーム管理</a></nav>
   <h1>好きなアーティスト図鑑システム</h1>
   <p class="links">ジャンルで絞り込む：
-    <a href="/artists" <% if( genre == undefined ) { %>class="current"<% } %>>すべて</a>
+    <a href="/artists" <% if( !genre ) { %>class="current"<% } %>>すべて</a>
     <% for( let g of genres ) { %>
       <a href="/artists?genre=<%= g %>" <% if( genre == g ) { %>class="current"<% } %>><%= g %></a>
     <% } %>

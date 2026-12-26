@@ -200,6 +200,14 @@ function nextId( array ) {
   return id;
 }
 
+// 配列 array の中に value があれば true，なければ false を返す
+function has( array, value ) {
+  for( let item of array ) {
+    if( item == value ) return true;
+  }
+  return false;
+}
+
 // メッセージのページを表示する（データが見つからないときなど）
 function showMessage( res, message, back ) {
   res.render('message', {message: message, back: back} );
@@ -223,8 +231,8 @@ app.get("/artists", (req, res) => {
   let list = [];
   let genres = [];
   for( let i = 0; i < artists.length; i++ ) {
-    if( !genres.includes( artists[i].genre ) ) genres.push( artists[i].genre );
-    if( genre == undefined || artists[i].genre == genre ) {
+    if( !has( genres, artists[i].genre ) ) genres.push( artists[i].genre );
+    if( !genre || artists[i].genre == genre ) {
       list.push( {number: i, data: artists[i]} );
     }
   }
@@ -240,7 +248,7 @@ app.get("/artists/create", (req, res) => {
 app.get("/artists/:number", (req, res) => {
   const number = Number( req.params.number );
   const detail = artists[ number ];
-  if( detail == undefined ) {
+  if( !detail ) {
     showMessage( res, '指定されたアーティストは見つかりません．', '/artists' );
     return;
   }
@@ -259,7 +267,7 @@ app.post("/artists", (req, res) => {
 app.get("/artists/edit/:number", (req, res) => {
   const number = Number( req.params.number );
   const detail = artists[ number ];
-  if( detail == undefined ) {
+  if( !detail ) {
     showMessage( res, '指定されたアーティストは見つかりません．', '/artists' );
     return;
   }
@@ -269,7 +277,7 @@ app.get("/artists/edit/:number", (req, res) => {
 // 更新の処理
 app.post("/artists/update/:number", (req, res) => {
   const number = Number( req.params.number );
-  if( artists[ number ] == undefined ) {
+  if( !artists[ number ] ) {
     showMessage( res, '指定されたアーティストは見つかりません．', '/artists' );
     return;
   }
@@ -285,7 +293,7 @@ app.post("/artists/update/:number", (req, res) => {
 app.get("/artists/delete/:number", (req, res) => {
   const number = Number( req.params.number );
   const detail = artists[ number ];
-  if( detail == undefined ) {
+  if( !detail ) {
     showMessage( res, '指定されたアーティストは見つかりません．', '/artists' );
     return;
   }
@@ -295,7 +303,7 @@ app.get("/artists/delete/:number", (req, res) => {
 // 削除の処理
 app.post("/artists/delete/:number", (req, res) => {
   const number = Number( req.params.number );
-  if( artists[ number ] == undefined ) {
+  if( !artists[ number ] ) {
     showMessage( res, '指定されたアーティストは見つかりません．', '/artists' );
     return;
   }
@@ -330,12 +338,12 @@ app.get("/games", (req, res) => {
   let clear = 0;
   for( let i = 0; i < games.length; i++ ) {
     if( games[i].status == "クリア済み" ) clear += 1;
-    if( status == undefined || games[i].status == status ) {
+    if( !status || games[i].status == status ) {
       list.push( {number: i, data: games[i]} );
     }
   }
   let rate = 0;
-  if( games.length > 0 ) rate = Math.round( clear / games.length * 100 );
+  if( games.length > 0 ) rate = Math.floor( clear / games.length * 100 );
   res.render('games', {list: list, statuses: statuses, status: status, total: games.length, clear: clear, rate: rate} );
 });
 
@@ -348,7 +356,7 @@ app.get("/games/create", (req, res) => {
 app.get("/games/:number", (req, res) => {
   const number = Number( req.params.number );
   const detail = games[ number ];
-  if( detail == undefined ) {
+  if( !detail ) {
     showMessage( res, '指定されたゲームは見つかりません．', '/games' );
     return;
   }
@@ -357,7 +365,7 @@ app.get("/games/:number", (req, res) => {
 
 // 新規登録の処理
 app.post("/games", (req, res) => {
-  if( !statuses.includes( req.body.status ) ) {
+  if( !has( statuses, req.body.status ) ) {
     showMessage( res, 'プレイ状況の値が正しくありません．', '/games' );
     return;
   }
@@ -371,7 +379,7 @@ app.post("/games", (req, res) => {
 app.get("/games/edit/:number", (req, res) => {
   const number = Number( req.params.number );
   const detail = games[ number ];
-  if( detail == undefined ) {
+  if( !detail ) {
     showMessage( res, '指定されたゲームは見つかりません．', '/games' );
     return;
   }
@@ -381,11 +389,11 @@ app.get("/games/edit/:number", (req, res) => {
 // 更新の処理
 app.post("/games/update/:number", (req, res) => {
   const number = Number( req.params.number );
-  if( games[ number ] == undefined ) {
+  if( !games[ number ] ) {
     showMessage( res, '指定されたゲームは見つかりません．', '/games' );
     return;
   }
-  if( !statuses.includes( req.body.status ) ) {
+  if( !has( statuses, req.body.status ) ) {
     showMessage( res, 'プレイ状況の値が正しくありません．', '/games' );
     return;
   }
@@ -402,7 +410,7 @@ app.post("/games/update/:number", (req, res) => {
 app.get("/games/delete/:number", (req, res) => {
   const number = Number( req.params.number );
   const detail = games[ number ];
-  if( detail == undefined ) {
+  if( !detail ) {
     showMessage( res, '指定されたゲームは見つかりません．', '/games' );
     return;
   }
@@ -412,7 +420,7 @@ app.get("/games/delete/:number", (req, res) => {
 // 削除の処理
 app.post("/games/delete/:number", (req, res) => {
   const number = Number( req.params.number );
-  if( games[ number ] == undefined ) {
+  if( !games[ number ] ) {
     showMessage( res, '指定されたゲームは見つかりません．', '/games' );
     return;
   }
@@ -430,6 +438,7 @@ const days = ["月", "火", "水", "木", "金", "土"];
 const periods = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const lengths = [1, 2, 3, 4];
 const campuses = ["新習志野", "津田沼"];
+const credits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 // start は始まりの時限，length は何コマ続くか（2なら start と start+1 の2コマ）
 let timetable = [
@@ -466,7 +475,7 @@ function totalCredit( term ) {
   let counted = [];
   let total = 0;
   for( let t of timetable ) {
-    if( t.term == term && !counted.includes( t.subject ) ) {
+    if( t.term == term && !has( counted, t.subject ) ) {
       counted.push( t.subject );
       total += t.credit;
     }
@@ -477,7 +486,7 @@ function totalCredit( term ) {
 // 一覧（?term=前期 または ?term=後期 で学期を切り替える．何も付けないときは後期）
 app.get("/timetable", (req, res) => {
   let term = req.query.term;
-  if( !terms.includes( term ) ) term = "後期";
+  if( !has( terms, term ) ) term = "後期";
   // 時間割表のマスごとに，そこに入る授業を集める（続けて入る授業は，そのコマ全部に入れる）
   let table = [];
   for( let p of periods ) {
@@ -512,26 +521,27 @@ app.get("/timetable/create", (req, res) => {
 app.get("/timetable/:number", (req, res) => {
   const number = Number( req.params.number );
   const detail = timetable[ number ];
-  if( detail == undefined ) {
+  if( !detail ) {
     showMessage( res, '指定された授業は見つかりません．', '/timetable' );
     return;
   }
   res.render('timetable_detail', {id: number, data: detail} );
 });
 
-// フォームから送られた値を調べて，正しくなければ理由を返す（正しければ undefined）
+// フォームから送られた値を調べて，正しくなければ理由を返す（正しければ空の文字 ""）
 function checkClass( body ) {
   const start = Number( body.start );
   const length = Number( body.length );
-  if( !terms.includes( body.term ) ) return '学期の値が正しくありません．';
-  if( !days.includes( body.day ) ) return '曜日の値が正しくありません．';
-  if( !periods.includes( start ) || !lengths.includes( length ) ) return '時限の値が正しくありません．';
+  if( !has( terms, body.term ) ) return '学期の値が正しくありません．';
+  if( !has( days, body.day ) ) return '曜日の値が正しくありません．';
+  if( !has( periods, start ) || !has( lengths, length ) ) return '時限の値が正しくありません．';
   if( start + length - 1 > periods[ periods.length - 1 ] ) return '授業が' + periods[ periods.length - 1 ] + '限をこえています．';
-  if( !campuses.includes( body.campus ) ) return 'キャンパスの値が正しくありません．';
-  return undefined;
+  if( !has( campuses, body.campus ) ) return 'キャンパスの値が正しくありません．';
+  if( !has( credits, Number( body.credit ) ) ) return '単位数は0〜10の数にしてください．';
+  return "";
 }
 
-// 同じ学期・同じ曜日で時間が重なる授業があれば，その授業を返す（なければ undefined）
+// 同じ学期・同じ曜日で時間が重なる授業があれば，その授業の科目名を返す（なければ空の文字 ""）
 // except には，比べないデータの番号を入れる（編集のときに自分自身と比べないため）
 function findSameTime( term, day, start, length, except ) {
   const end = start + length - 1;
@@ -539,16 +549,16 @@ function findSameTime( term, day, start, length, except ) {
     const t = timetable[i];
     const tEnd = t.start + t.length - 1;
     if( i != except && t.term == term && t.day == day && t.start <= end && start <= tEnd ) {
-      return t;
+      return t.subject;
     }
   }
-  return undefined;
+  return "";
 }
 
 // 新規登録の処理
 app.post("/timetable", (req, res) => {
   const error = checkClass( req.body );
-  if( error != undefined ) {
+  if( error != "" ) {
     showMessage( res, error, '/timetable' );
     return;
   }
@@ -557,8 +567,8 @@ app.post("/timetable", (req, res) => {
   const start = Number( req.body.start );
   const length = Number( req.body.length );
   const same = findSameTime( term, day, start, length, -1 );
-  if( same != undefined ) {
-    showMessage( res, term + 'の' + day + '曜日のその時間には，すでに「' + same.subject + '」が登録されています．', '/timetable' );
+  if( same != "" ) {
+    showMessage( res, term + 'の' + day + '曜日のその時間には，すでに「' + same + '」が登録されています．', '/timetable' );
     return;
   }
   timetable.push( { id: nextId( timetable ), term: term, day: day, start: start, length: length,
@@ -571,7 +581,7 @@ app.post("/timetable", (req, res) => {
 app.get("/timetable/edit/:number", (req, res) => {
   const number = Number( req.params.number );
   const detail = timetable[ number ];
-  if( detail == undefined ) {
+  if( !detail ) {
     showMessage( res, '指定された授業は見つかりません．', '/timetable' );
     return;
   }
@@ -581,12 +591,12 @@ app.get("/timetable/edit/:number", (req, res) => {
 // 更新の処理
 app.post("/timetable/update/:number", (req, res) => {
   const number = Number( req.params.number );
-  if( timetable[ number ] == undefined ) {
+  if( !timetable[ number ] ) {
     showMessage( res, '指定された授業は見つかりません．', '/timetable' );
     return;
   }
   const error = checkClass( req.body );
-  if( error != undefined ) {
+  if( error != "" ) {
     showMessage( res, error, '/timetable' );
     return;
   }
@@ -595,8 +605,8 @@ app.post("/timetable/update/:number", (req, res) => {
   const start = Number( req.body.start );
   const length = Number( req.body.length );
   const same = findSameTime( term, day, start, length, number );
-  if( same != undefined ) {
-    showMessage( res, term + 'の' + day + '曜日のその時間には，すでに「' + same.subject + '」が登録されています．', '/timetable' );
+  if( same != "" ) {
+    showMessage( res, term + 'の' + day + '曜日のその時間には，すでに「' + same + '」が登録されています．', '/timetable' );
     return;
   }
   timetable[ number ].term = term;
@@ -615,7 +625,7 @@ app.post("/timetable/update/:number", (req, res) => {
 app.get("/timetable/delete/:number", (req, res) => {
   const number = Number( req.params.number );
   const detail = timetable[ number ];
-  if( detail == undefined ) {
+  if( !detail ) {
     showMessage( res, '指定された授業は見つかりません．', '/timetable' );
     return;
   }
@@ -625,7 +635,7 @@ app.get("/timetable/delete/:number", (req, res) => {
 // 削除の処理
 app.post("/timetable/delete/:number", (req, res) => {
   const number = Number( req.params.number );
-  if( timetable[ number ] == undefined ) {
+  if( !timetable[ number ] ) {
     showMessage( res, '指定された授業は見つかりません．', '/timetable' );
     return;
   }

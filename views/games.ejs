@@ -10,7 +10,7 @@
   <h1>所持ゲーム管理システム</h1>
   <p class="box">持っているゲーム：<%= total %>本　クリア済み：<%= clear %>本　クリア率：<%= rate %>%</p>
   <p class="links">プレイ状況で絞り込む：
-    <a href="/games" <% if( status == undefined ) { %>class="current"<% } %>>すべて</a>
+    <a href="/games" <% if( !status ) { %>class="current"<% } %>>すべて</a>
     <% for( let s of statuses ) { %>
       <a href="/games?status=<%= s %>" <% if( status == s ) { %>class="current"<% } %>><%= s %></a>
     <% } %>
