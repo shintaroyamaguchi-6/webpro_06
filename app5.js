@@ -519,4 +519,120 @@ app.get("/timetable/:number", (req, res) => {
   res.render('timetable_detail', {id: number, data: detail} );
 });
 
+// フォームから送られた値を調べて，正しくなければ理由を返す（正しければ undefined）
+function checkClass( body ) {
+  const start = Number( body.start );
+  const length = Number( body.length );
+  if( !terms.includes( body.term ) ) return '学期の値が正しくありません．';
+  if( !days.includes( body.day ) ) return '曜日の値が正しくありません．';
+  if( !periods.includes( start ) || !lengths.includes( length ) ) return '時限の値が正しくありません．';
+  if( start + length - 1 > periods[ periods.length - 1 ] ) return '授業が' + periods[ periods.length - 1 ] + '限をこえています．';
+  if( !campuses.includes( body.campus ) ) return 'キャンパスの値が正しくありません．';
+  return undefined;
+}
+
+// 同じ学期・同じ曜日で時間が重なる授業があれば，その授業を返す（なければ undefined）
+// except には，比べないデータの番号を入れる（編集のときに自分自身と比べないため）
+function findSameTime( term, day, start, length, except ) {
+  const end = start + length - 1;
+  for( let i = 0; i < timetable.length; i++ ) {
+    const t = timetable[i];
+    const tEnd = t.start + t.length - 1;
+    if( i != except && t.term == term && t.day == day && t.start <= end && start <= tEnd ) {
+      return t;
+    }
+  }
+  return undefined;
+}
+
+// 新規登録の処理
+app.post("/timetable", (req, res) => {
+  const error = checkClass( req.body );
+  if( error != undefined ) {
+    showMessage( res, error, '/timetable' );
+    return;
+  }
+  const term = req.body.term;
+  const day = req.body.day;
+  const start = Number( req.body.start );
+  const length = Number( req.body.length );
+  const same = findSameTime( term, day, start, length, -1 );
+  if( same != undefined ) {
+    showMessage( res, term + 'の' + day + '曜日のその時間には，すでに「' + same.subject + '」が登録されています．', '/timetable' );
+    return;
+  }
+  timetable.push( { id: nextId( timetable ), term: term, day: day, start: start, length: length,
+    subject: req.body.subject, room: req.body.room, campus: req.body.campus, credit: Number( req.body.credit ) } );
+  console.log( timetable );
+  res.redirect('/timetable?term=' + term);
+});
+
+// 編集フォームの表示
+app.get("/timetable/edit/:number", (req, res) => {
+  const number = Number( req.params.number );
+  const detail = timetable[ number ];
+  if( detail == undefined ) {
+    showMessage( res, '指定された授業は見つかりません．', '/timetable' );
+    return;
+  }
+  res.render('timetable_edit', {id: number, data: detail, terms: terms, days: days, periods: periods, lengths: lengths, campuses: campuses} );
+});
+
+// 更新の処理
+app.post("/timetable/update/:number", (req, res) => {
+  const number = Number( req.params.number );
+  if( timetable[ number ] == undefined ) {
+    showMessage( res, '指定された授業は見つかりません．', '/timetable' );
+    return;
+  }
+  const error = checkClass( req.body );
+  if( error != undefined ) {
+    showMessage( res, error, '/timetable' );
+    return;
+  }
+  const term = req.body.term;
+  const day = req.body.day;
+  const start = Number( req.body.start );
+  const length = Number( req.body.length );
+  const same = findSameTime( term, day, start, length, number );
+  if( same != undefined ) {
+    showMessage( res, term + 'の' + day + '曜日のその時間には，すでに「' + same.subject + '」が登録されています．', '/timetable' );
+    return;
+  }
+  timetable[ number ].term = term;
+  timetable[ number ].day = day;
+  timetable[ number ].start = start;
+  timetable[ number ].length = length;
+  timetable[ number ].subject = req.body.subject;
+  timetable[ number ].room = req.body.room;
+  timetable[ number ].campus = req.body.campus;
+  timetable[ number ].credit = Number( req.body.credit );
+  console.log( timetable );
+  res.redirect('/timetable?term=' + term);
+});
+
+// 削除の確認画面の表示
+app.get("/timetable/delete/:number", (req, res) => {
+  const number = Number( req.params.number );
+  const detail = timetable[ number ];
+  if( detail == undefined ) {
+    showMessage( res, '指定された授業は見つかりません．', '/timetable' );
+    return;
+  }
+  res.render('timetable_delete', {id: number, data: detail} );
+});
+
+// 削除の処理
+app.post("/timetable/delete/:number", (req, res) => {
+  const number = Number( req.params.number );
+  if( timetable[ number ] == undefined ) {
+    showMessage( res, '指定された授業は見つかりません．', '/timetable' );
+    return;
+  }
+  const term = timetable[ number ].term;
+  timetable.splice( number, 1 );
+  console.log( timetable );
+  res.redirect('/timetable?term=' + term);
+});
+
 app.listen(8080, () => console.log("Example app listening on port 8080!"));

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title><%= data.subject %>の削除</title>
+  <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+  <nav class="menu"><a href="/">トップ</a><a href="/timetable">時間割管理</a><a href="/artists">アーティスト図鑑</a><a href="/games">所持ゲーム管理</a></nav>
+  <h1><%= data.subject %>を削除しますか？</h1>
+  <table>
+    <tr><th>項目</th><th>データ</th></tr>
+    <tr><td>学期</td><td><%= data.term %></td></tr>
+    <tr><td>曜日</td><td><%= data.day %>曜日</td></tr>
+    <tr><td>時限</td><td><%= data.start %><% if( data.length > 1 ) { %>〜<%= data.start + data.length - 1 %><% } %>限（<%= data.length %>コマ）</td></tr>
+    <tr><td>科目名</td><td><%= data.subject %></td></tr>
+    <tr><td>教室</td><td><%= data.room %></td></tr>
+    <tr><td>キャンパス</td><td><%= data.campus %></td></tr>
+    <tr><td>単位数</td><td><%= data.credit %>単位</td></tr>
+  </table>
+  <form action="/timetable/delete/<%= id %>" method="POST">
+    <input type="submit" value="削除する">
+  </form>
+  <p class="links"><a href="/timetable/<%= id %>">キャンセル</a></p>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>授業の新規登録</title>
+  <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+  <nav class="menu"><a href="/">トップ</a><a href="/timetable">時間割管理</a><a href="/artists">アーティスト図鑑</a><a href="/games">所持ゲーム管理</a></nav>
+  <h1>授業の新規登録</h1>
+  <form action="/timetable" method="POST">
+    <table>
+      <tr><th>学期</th><td>
+        <input type="radio" name="term" id="term_前期" value="前期" required><label for="term_前期">前期</label>
+        <input type="radio" name="term" id="term_後期" value="後期"><label for="term_後期">後期</label>
+      </td></tr>
+      <tr><th>曜日</th><td>
+        <input type="radio" name="day" id="day_月" value="月" required><label for="day_月">月</label>
+        <input type="radio" name="day" id="day_火" value="火"><label for="day_火">火</label>
+        <input type="radio" name="day" id="day_水" value="水"><label for="day_水">水</label>
+        <input type="radio" name="day" id="day_木" value="木"><label for="day_木">木</label>
+        <input type="radio" name="day" id="day_金" value="金"><label for="day_金">金</label>
+        <input type="radio" name="day" id="day_土" value="土"><label for="day_土">土</label>
+      </td></tr>
+      <tr><th>始まりの時限</th><td>
+        <input type="radio" name="start" id="start_1" value="1" required><label for="start_1">1限</label>
+        <input type="radio" name="start" id="start_2" value="2"><label for="start_2">2限</label>
+        <input type="radio" name="start" id="start_3" value="3"><label for="start_3">3限</label>
+        <input type="radio" name="start" id="start_4" value="4"><label for="start_4">4限</label>
+        <input type="radio" name="start" id="start_5" value="5"><label for="start_5">5限</label>
+        <input type="radio" name="start" id="start_6" value="6"><label for="start_6">6限</label>
+        <input type="radio" name="start" id="start_7" value="7"><label for="start_7">7限</label>
+        <input type="radio" name="start" id="start_8" value="8"><label for="start_8">8限</label>
+        <input type="radio" name="start" id="start_9" value="9"><label for="start_9">9限</label>
+        <input type="radio" name="start" id="start_10" value="10"><label for="start_10">10限</label>
+      </td></tr>
+      <tr><th>コマ数</th><td>
+        <input type="radio" name="length" id="length_1" value="1" required><label for="length_1">1コマ</label>
+        <input type="radio" name="length" id="length_2" value="2"><label for="length_2">2コマ</label>
+        <input type="radio" name="length" id="length_3" value="3"><label for="length_3">3コマ</label>
+        <input type="radio" name="length" id="length_4" value="4"><label for="length_4">4コマ</label>
+      </td></tr>
+      <tr><th><label for="subject">科目名</label></th>
+          <td><input type="text" id="subject" name="subject" required></td></tr>
+      <tr><th><label for="room">教室</label></th>
+          <td><input type="text" id="room" name="room" required></td></tr>
+      <tr><th>キャンパス</th><td>
+        <input type="radio" name="campus" id="campus_新習志野" value="新習志野" required><label for="campus_新習志野">新習志野</label>
+        <input type="radio" name="campus" id="campus_津田沼" value="津田沼"><label for="campus_津田沼">津田沼</label>
+      </td></tr>
+      <tr><th><label for="credit">単位数</label></th>
+          <td><input type="number" id="credit" name="credit" min="0" max="10" required></td></tr>
+    </table>
+    <input type="submit" value="登録">
+  </form>
+  <p class="links"><a href="/timetable">一覧に戻る</a></p>
+</body>
+</html>

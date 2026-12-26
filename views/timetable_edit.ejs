@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title><%= data.subject %>の編集</title>
+  <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+  <nav class="menu"><a href="/">トップ</a><a href="/timetable">時間割管理</a><a href="/artists">アーティスト図鑑</a><a href="/games">所持ゲーム管理</a></nav>
+  <h1><%= data.subject %>の編集</h1>
+  <form action="/timetable/update/<%= id %>" method="POST">
+    <table>
+      <tr><th>学期</th><td>
+        <% for( let t of terms ) { %>
+          <input type="radio" name="term" id="term_<%= t %>" value="<%= t %>" <% if( data.term == t ) { %>checked<% } %> required>
+          <label for="term_<%= t %>"><%= t %></label>
+        <% } %>
+      </td></tr>
+      <tr><th>曜日</th><td>
+        <% for( let d of days ) { %>
+          <input type="radio" name="day" id="day_<%= d %>" value="<%= d %>" <% if( data.day == d ) { %>checked<% } %> required>
+          <label for="day_<%= d %>"><%= d %></label>
+        <% } %>
+      </td></tr>
+      <tr><th>始まりの時限</th><td>
+        <% for( let p of periods ) { %>
+          <input type="radio" name="start" id="start_<%= p %>" value="<%= p %>" <% if( data.start == p ) { %>checked<% } %> required>
+          <label for="start_<%= p %>"><%= p %>限</label>
+        <% } %>
+      </td></tr>
+      <tr><th>コマ数</th><td>
+        <% for( let l of lengths ) { %>
+          <input type="radio" name="length" id="length_<%= l %>" value="<%= l %>" <% if( data.length == l ) { %>checked<% } %> required>
+          <label for="length_<%= l %>"><%= l %>コマ</label>
+        <% } %>
+      </td></tr>
+      <tr><th><label for="subject">科目名</label></th>
+          <td><input type="text" id="subject" name="subject" value="<%= data.subject %>" required></td></tr>
+      <tr><th><label for="room">教室</label></th>
+          <td><input type="text" id="room" name="room" value="<%= data.room %>" required></td></tr>
+      <tr><th>キャンパス</th><td>
+        <% for( let c of campuses ) { %>
+          <input type="radio" name="campus" id="campus_<%= c %>" value="<%= c %>" <% if( data.campus == c ) { %>checked<% } %> required>
+          <label for="campus_<%= c %>"><%= c %></label>
+        <% } %>
+      </td></tr>
+      <tr><th><label for="credit">単位数</label></th>
+          <td><input type="number" id="credit" name="credit" min="0" max="10" value="<%= data.credit %>" required></td></tr>
+    </table>
+    <input type="submit" value="更新">
+  </form>
+  <p class="links"><a href="/timetable/<%= id %>">キャンセル</a></p>
+</body>
+</html>
