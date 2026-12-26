@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Webアプリ集</title>
+  <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+  <nav class="menu"><a href="/">トップ</a><a href="/timetable">時間割管理</a><a href="/artists">アーティスト図鑑</a><a href="/games">所持ゲーム管理</a></nav>
+  <h1>Webアプリ集</h1>
+  <p>3つのシステムを使うことができます．使いたいシステムを選んでください．</p>
+  <div class="box">
+    <h2><a href="/timetable">時間割管理システム</a></h2>
+    <p>大学の授業を前期・後期に分けて登録し，時間割表と合計単位を確認できます．（登録数：<%= timetableCount %>件）</p>
+  </div>
+  <div class="box">
+    <h2><a href="/artists">好きなアーティスト図鑑システム</a></h2>
+    <p>好きなアーティストを登録し，ジャンルごとに確認できます．（登録数：<%= artistsCount %>件）</p>
+  </div>
+  <div class="box">
+    <h2><a href="/games">所持ゲーム管理システム</a></h2>
+    <p>持っているゲームとプレイ状況を登録し，クリア率を確認できます．（登録数：<%= gamesCount %>件）</p>
+  </div>
+</body>
+</html>

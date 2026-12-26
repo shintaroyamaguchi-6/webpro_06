@@ -635,4 +635,12 @@ app.post("/timetable/delete/:number", (req, res) => {
   res.redirect('/timetable?term=' + term);
 });
 
+// ==============================
+// トップページ
+// ==============================
+
+app.get("/", (req, res) => {
+  res.render('index', {timetableCount: timetable.length, artistsCount: artists.length, gamesCount: games.length} );
+});
+
 app.listen(8080, () => console.log("Example app listening on port 8080!"));
